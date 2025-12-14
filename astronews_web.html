@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Astronomi News Otomatis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b0f1a;
+  color: #eaeaea;
+}
+
+header {
+  background: linear-gradient(90deg, #1a237e, #0d47a1);
+  padding: 20px;
+  text-align: center;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.news-card {
+  background: #151a33;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  animation: fade 0.8s ease;
+}
+
+.news-card img, iframe {
+  width: 100%;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+.news-title {
+  color: #64b5f6;
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+.news-date {
+  font-size: 13px;
+  color: #b0bec5;
+  margin-bottom: 10px;
+}
+
+.news-desc {
+  line-height: 1.6;
+  text-align: justify;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+@keyframes fade {
+  from {opacity: 0; transform: translateY(10px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌌 Astronomi News</h1>
+  <p>Berita Astronomi Otomatis & Detail (NASA)</p>
+</header>
+
+<div class="container" id="news">
+  <p>⏳ Mengambil data astronomi...</p>
+</div>
+
+<footer>
+  Data resmi dari NASA APOD API
+</footer>
+
+<script>
+const apiKey = "DEMO_KEY";
+// jumlah berita (bisa kamu ubah, max aman 10-15)
+const count = 8;
+
+fetch(`https://api.nasa.gov/planetary/apod?api_key=${apiKey}&count=${count}`)
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById("news");
+    container.innerHTML = "";
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "news-card";
+
+      let media = "";
+      if (item.media_type === "image") {
+        media = `<img src="${item.url}" alt="Astronomy Image">`;
+      } else {
+        media = `<iframe height="400" src="${item.url}" frameborder="0" allowfullscreen></iframe>`;
+      }
+
+      card.innerHTML = `
+        <div class="news-title">${item.title}</div>
+        <div class="news-date">${item.date}</div>
+        ${media}
+        <div class="news-desc">${item.explanation}</div>
+      `;
+
+      container.appendChild(card);
+    });
+  })
+  .catch(err => {
+    document.getElementById("news").innerHTML =
+      "<p>❌ Gagal memuat berita astronomi.</p>";
+    console.error(err);
+  });
+</script>
+
+</body>
+</html>
